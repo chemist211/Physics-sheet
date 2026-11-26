@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احفظ الشيت — مذاكرة تفاعلية</title>
+<style>
+:root{
+  --bg:#0f1226;--bg2:#171b3a;--card:#1e2347;--card2:#262c5a;--line:#343c78;
+  --txt:#eef0ff;--mut:#a9b0e0;--pri:#7c5cff;--pri2:#4cc9f0;--ok:#2ee59d;--bad:#ff5c7a;--warn:#ffc857;
+  --grad:linear-gradient(135deg,#7c5cff,#4cc9f0);
+}
+body.light{--bg:#f1f3ff;--bg2:#e6e9ff;--card:#fff;--card2:#eef0ff;--line:#cfd5ff;--txt:#1b1e3d;--mut:#555d93}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.9;
+  background-image:radial-gradient(circle at 15% 0%,rgba(124,92,255,.25),transparent 40%),radial-gradient(circle at 90% 10%,rgba(76,201,240,.18),transparent 35%);background-attachment:fixed}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+header{padding:34px 18px 20px;text-align:center}
+header h1{margin:0;font-size:clamp(28px,5vw,46px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+header p{margin:8px auto 0;color:var(--mut);max-width:680px}
+.maker{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:14px}
+.maker span,.maker a{background:var(--card);border:1px solid var(--line);padding:5px 14px;border-radius:99px;color:var(--txt);text-decoration:none}
+.maker a:hover{border-color:var(--pri2)}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 12px}
+.tabs{display:flex;gap:8px;overflow:auto;max-width:1100px;margin:auto;padding-bottom:2px}
+.tab{flex:1;min-width:130px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:10px 14px;border-radius:12px;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap;transition:.2s}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(124,92,255,.4)}
+.progress{max-width:1100px;margin:8px auto 0;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.pbar{flex:1;height:9px;background:var(--card);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .4s}
+main{max-width:1100px;margin:auto;padding:18px 14px 80px}
+.panel{display:none;animation:fade .35s}.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:8px 16px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;transition:.2s}
+.btn:hover{border-color:var(--pri2);transform:translateY(-1px)}
+.btn.pri{background:var(--grad);border-color:transparent;color:#fff}
+.btn.ok{background:var(--ok);color:#06251a;border-color:transparent}
+.btn.bad{background:var(--bad);color:#fff;border-color:transparent}
+input[type=search],input[type=number],textarea,select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+input[type=search]{flex:1;min-width:180px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:5px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:14px;color:var(--txt)}
+.chip.on{background:var(--pri);border-color:var(--pri)}
+.sec{margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+.sec h2{margin:0;font-size:24px}
+.sec .badge{background:var(--grad);color:#fff;padding:2px 12px;border-radius:99px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative;transition:.25s}
+.card:hover{border-color:var(--pri)}
+.card.done{border-color:var(--ok);background:linear-gradient(0deg,rgba(46,229,157,.08),rgba(46,229,157,.08)),var(--card)}
+.card .num{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:9px;background:var(--grad);color:#fff;font-weight:800;margin-left:8px;font-size:14px}
+.q{font-weight:700;font-size:17px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
+.opt{padding:8px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.opt.right{background:rgba(46,229,157,.18);border-color:var(--ok);font-weight:700}
+.ans{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(46,229,157,.12);border:1px dashed var(--ok);white-space:pre-line}
+.ans b.l{color:var(--ok)}
+.fix{margin-top:8px;padding:8px 14px;border-radius:12px;background:rgba(255,92,122,.12);border:1px dashed var(--bad)}
+.tag{display:inline-block;padding:1px 12px;border-radius:99px;font-size:13px;font-weight:800;margin-right:6px}
+.tag.t{background:var(--ok);color:#06251a}.tag.f{background:var(--bad);color:#fff}
+.cover .ans,.cover .opt.right,.cover .fix{filter:blur(9px);cursor:pointer;user-select:none}
+.cover .opt.right{background:var(--card2);border-color:var(--line);font-weight:400}
+.cardtools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:3px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.mini.on{background:var(--ok);color:#06251a;border-color:var(--ok);font-weight:700}
+.hide{display:none!important}
+/* memorize */
+.mem{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.mem h3{margin:0 0 6px}
+.memq{font-size:20px;font-weight:800;margin:10px 0 14px}
+.clz{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;white-space:pre-line}
+.blank{display:inline-block;min-width:46px;background:var(--pri);color:transparent;border-radius:6px;cursor:pointer;padding:0 6px;user-select:none;transition:.2s}
+.blank.shown{background:rgba(46,229,157,.25);color:var(--txt);outline:1px solid var(--ok)}
+.meter{height:12px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--grad);width:0;transition:width .5s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.score{font-size:54px;font-weight:900;text-align:center;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.choice{display:block;width:100%;text-align:right;margin:8px 0;padding:12px 16px;border-radius:12px;background:var(--card2);border:2px solid var(--line);color:var(--txt);font:inherit;cursor:pointer;transition:.2s}
+.choice:hover:not(:disabled){border-color:var(--pri2);transform:translateX(-3px)}
+.choice.good{border-color:var(--ok);background:rgba(46,229,157,.2)}
+.choice.wrong{border-color:var(--bad);background:rgba(255,92,122,.2)}
+.timer{font-weight:800;color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px}
+.ex{background:var(--card2);border-radius:14px;padding:14px;margin-bottom:10px;white-space:pre-line}
+footer{text-align:center;padding:30px 14px;color:var(--mut);border-top:1px solid var(--line)}
+footer a{color:var(--pri2);text-decoration:none;font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--grad);color:#fff;padding:10px 22px;border-radius:99px;font-weight:700;transition:.35s;z-index:99}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){.q{font-size:16px}.tab{min-width:110px;padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 احفظ الشيت</h1>
+  <p></p>
+  <div class="maker">
+    <span>👨‍💻: Mahmoud Gamal</span>
+    <a href="tel:01013091169">📞 01013091169</a>
+    <button class="btn" id="themeBtn" style="padding:4px 14px;border-radius:99px">🌗 الوضع</button>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="study">📖 المذاكرة</button>
+    <button class="tab" data-p="mem">🧩 وضع الحفظ</button>
+    <button class="tab" data-p="quiz">📝 الاختبار</button>
+    <button class="tab" data-p="dq">❓ أسئلة الطلاب</button>
+  </div>
+  <div class="progress"><span id="plabel">0%</span><div class="pbar"><i id="pfill"></i></div><span id="pcount">0 / 0 محفوظ</span></div>
+</div>
+
+<main>
+<!-- STUDY -->
+<section class="panel on" id="p-study">
+  <div class="tools">
+    <input type="search" id="search" placeholder="🔎 ابحث في الشيت...">
+    <button class="btn" id="coverBtn">🙈 غطّي الإجابات</button>
+    <button class="btn" id="resetBtn">♻️ صفّر التقدم</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="studyList"></div>
+</section>
+
+<!-- MEMORIZE -->
+<section class="panel" id="p-mem">
+  <div class="mem">
+    <h3>🧩 وضع الحفظ الحرفي</h3>
+    <p style="color:var(--mut);margin:0 0 10px">اختار القسم، حاول تكتب الإجابة من دماغك، وبعدين اكشفها وشوف نسبة مطابقتك. وتقدر تغطي كلمات من الإجابة وتكشفها بالضغط عليها.</p>
+    <div class="row">
+      <select id="memSec"></select>
+      <label>إخفاء الكلمات: <select id="memLvl"><option value="0.3">30%</option><option value="0.6" selected>60%</option><option value="1">100%</option></select></label>
+      <label><input type="checkbox" id="memOnlyNew"> اللي لسه محفظتهوش بس</label>
+      <button class="btn pri" id="memStart">ابدأ ▶</button>
+    </div>
+    <div id="memArea" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="panel" id="p-quiz">
+  <div class="mem" id="quizSetup">
+    <h3>📝 الاختبار</h3>
+    <p style="color:var(--mut);margin:0 0 10px">اختار أنواع الأسئلة وعددها وابدأ.</p>
+    <div class="row" style="margin-bottom:10px">
+      <label><input type="checkbox" class="qt" value="mcq" checked> اختيار من متعدد</label>
+      <label><input type="checkbox" class="qt" value="tf" checked> صح وخطأ</label>
+      <label><input type="checkbox" class="qt" value="fill" checked> أكمل</label>
+    </div>
+    <div class="row">
+      <label>عدد الأسئلة: <input type="number" id="qCount" value="20" min="5" max="75" style="width:90px"></label>
+      <label><input type="checkbox" id="qTimer"> مؤقت (45 ثانية للسؤال)</label>
+      <button class="btn pri" id="qStart">ابدأ الاختبار 🚀</button>
+    </div>
+    <div class="grid2" style="margin-top:14px" id="bestBox"></div>
+  </div>
+  <div id="quizArea"></div>
+</section>
+
+<!-- STUDENT QUESTIONS -->
+<section class="panel" id="p-dq">
+  <div id="dqList"></div>
+</section>
+</main>
+
+<footer>
+  تم الإعداد بواسطة <b>Mahmoud Gamal</b> — للتواصل: <a href="tel:01013091169">01013091169</a>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA (نص الشيت بالحرف) ===================== */
+const D={};
+D.mcq=[
+["المقاومة الداخلية لمصدر الجهد المثالي تساوي:",["ما لا نهاية","صفر","100 Ω","1 Ω"],1],
+["يُسمى مصدر الجهد بمصدر جهد قوي (Stiff Voltage Source) عندما تحقق مقاومته الداخلية (Rᵢ) ومقاومة الحمل (R<sub>L</sub>) العلاقة:",["Rᵢ > 100 R<sub>L</sub>","Rᵢ = R<sub>L</sub>","Rᵢ < 0.01 R<sub>L</sub>","Rᵢ = 10 R<sub>L</sub>"],2],
+["المقاومة الداخلية لمصدر التيار الحقيقي توصل مع مصدر التيار المثالي على:",["التوالي","التوازي","التضاعف","التعامد"],1],
+["يُستخدم قانون مجزئ الجهد (VDR) في دوائر:",["التوالي","التوازي","الرنين","القصر"],0],
+["عند توصيل مصدري جهد على التوالي متشابهين في القطبية (10 V) و (6 V)، فإن الجهد الكلي يساوي:",["4 V","16 V","60 V","صفر"],1],
+["ينص قانون كيرشوف للجهد على أن المجموع الجبري للجهود في أي مسار مغلق يساوي:",["واحد","ما لا نهاية","صفر","جهد المصدر الأكبر"],2],
+["عند تطبيق نظرية التراكيب، يتم استبدال مصدر الجهد بـ:",["دائرة مفتوحة","دائرة قصر (Short circuit)","مكثف","ملف"],1],
+["عند تطبيق نظرية التراكيب، يتم استبدال مصدر التيار بـ:",["دائرة قصر","دائرة مفتوحة (Open circuit)","مقاومة صفرية","بطارية"],1],
+["تتكون دائرة ثيفنين المكافئة من مصدر جهد (E<sub>Th</sub>) موصل مع مقاومة ثيفنين (R<sub>Th</sub>) على:",["التوالي","التوازي","التوازي والتوالي معا","لا شيء مما سبق"],0],
+["تتكون دائرة نورتن المكافئة من مصدر تيار (I<sub>N</sub>) موصل مع مقاومة نورتن (R<sub>N</sub>) على:",["التوالي","التوازي","التعامد","التداخل"],1],
+["القيمة المتوسطة للتيار المتردد الجيبي خلال دورة كاملة تساوي:",["0.707 Iₘ","صفر","Iₘ","0.5 Iₘ"],1],
+["العلاقة بين القيمة الفعالة للتيار المتردد (I<sub>rms</sub>) والقيمة العظمى له (Iₘ) هي:",["I<sub>rms</sub> = 0.707 Iₘ","I<sub>rms</sub> = 1.414 Iₘ","I<sub>rms</sub> = 0.5 Iₘ","I<sub>rms</sub> = 2 Iₘ"],0],
+["في دائرة تيار متردد تحتوي على مكثف فقط، فإن التيار:",["يتأخر عن الجهد بزاوية 90°","يتقدم عن الجهد بزاوية 90°","يتفق مع الجهد في الطور","يتقدم على الجهد بزاوية 45°"],1],
+["في دائرة تيار متردد تحتوي على ملف محاثة فقط، فإن التيار:",["يتأخر عن الجهد بزاوية 90°","يتقدم على الجهد بزاوية 90°","يتفق مع الجهد في الطور","يتأخر بزاوية 180°"],0],
+["يحدث الرنين الكهربائي في دائرة RLC متوالية عندما:",["X<sub>L</sub> < X<sub>C</sub>","X<sub>L</sub> > X<sub>C</sub>","X<sub>L</sub> = X<sub>C</sub>","X<sub>L</sub> = 0"],2],
+["عدد إلكترونات التكافؤ في ذرة شبه الموصل النقي (مثل السيليكون والجرمانيوم) يساوي:",["1","3","4","8"],2],
+["للحصول على شبه موصل من النوع السالب (type-n)، تُطعم بلورة السيليكون النقية بشوائب من عناصر:",["ثلاثية التكافؤ","خماسية التكافؤ","ثنائية التكافؤ","سداسية التكافؤ"],1],
+["تُسمى ناقلات الأغلبية في شبه الموصل من النوع الموجب (type-p):",["الإلكترونات الحرة","الفجوات","البروتونات","الأيونات الموجبة"],1],
+["عند درجة حرارة 25°C، يساوي جهد الحاجز في دايود السيليكون تقريبا:",["0.3 V","0.7 V","1.2 V","5 V"],1],
+["يتضاعف تيار التشبع العكسي (I<sub>S</sub>) في الوصلة الثنائية لكل ارتفاع في درجة الحرارة بمقدار:",["2°C","5°C","10°C","25°C"],2],
+["في التقريب الأول (الدايود المثالي)، يعمل الدايود في حالة التحيز الأمامي كـ:",["مفتاح مغلق (مقاومته صفر)","مفتاح مفتوح (مقاومته لا نهائية)","بطارية جهدها 0.7 V","مكثف"],0],
+["يكون التردد الخارج من دائرة التقويم الموجي الكامل بالنسبة لتردد المصدر الداخل (f<sub>in</sub>):",["نصف التردد الداخل","مساويا للتردد الداخل","ضعف التردد الداخل (2f<sub>in</sub>)","ثلاثة أضعاف التردد الداخل"],2],
+["يُستخدم دايود الزنر كمنظم للجهد عند توصيله في حالة:",["التحيز الأمامي","التحيز العكسي","عدم التحيز","التوازي مع المصدر مباشرة بدون مقاومة"],1],
+["يعمل دايود السعة المتغيرة (Varactor diode) كمكثف متغير السعة عند توصيله في حالة:",["التحيز الأمامي","التحيز العكسي","الرنين فقط","التيار المستمر الموجب"],1],
+["يُصنع الدايود الباعث للضوء (LED) من مواد مثل جاليوم-زرنيخ (GaAs) ولا يُصنع من السيليكون لأن فاقد الطاقة في السيليكون يكون على هيئة:",["ضوء أزرق","حرارة","أشعة سينية","موجات راديو"],1]
+];
+// [نص, صح؟, تصويب]
+D.tf=[
+["لا يوجد مصدر جهد حقيقي يمكن أن ينتج تياراً لانهائياً لأن كل مصدر جهد حقيقي له مقاومة داخلية.",true],
+["مصدر التيار يعمل أفضل عندما يكون له مقاومة داخلية منخفضة جدا.",false,"التصويب: عندما تكون مقاومته الداخلية عالية جدا."],
+["يجوز توصيل مصادر التيار ذات القيم المختلفة على التوالي.",false,"التصويب: لا يجوز توصيلها على التوالي."],
+["لتحويل مصدر تيار إلى مصدر جهد يجب أن يكون مصدر التيار موصلاً مع مقاومة على التوازي.",true],
+["في المقاومات المتصلة على التوازي، يكون للمقاومة الأكبر تياراً أكبر.",false,"التصويب: للمقاومة الأصغر تياراً أكبر."],
+["ينص قانون كيرشوف للتيار على أن المجموع الجبري للتيارات الداخلة إلى نقطة تقاطع يساوي المجموع الجبري للتيارات الخارجة منها.",true],
+["عند حساب مقاومة ثيفنين (R<sub>Th</sub>)، تُترك مصادر الجهد والتيار متصلة في الدائرة كما هي.",false,"التصويب: تُوضع جميع المصادر إلى الصفر."],
+["دائرة ثيفنين المكافئة تقدم تكافؤاً في الأطراف فقط وليس في البنية الداخلية للشبكة الأصلية.",true],
+["مقاومة نورتن (R<sub>N</sub>) تساوي دائماً مقاومة ثيفنين (R<sub>Th</sub>).",true],
+["تيار نورتن (I<sub>N</sub>) هو الجهد المقاس بين طرفي الدائرة المفتوحة.",false,"التصويب: هو تيار دائرة القصر بين النقطتين المحددتين."],
+["تقرأ معظم أجهزة قياس التيار المستمر (dc) القيم المتوسطة، ولذا فهي لا تنحرف إذا وصلت إلى أنظمة تيار متردد (ac).",true],
+["في دائرة المقاومة النقية المتصلة بمصدر تيار متردد، يتقدم الجهد على التيار بزاوية 90°.",false,"التصويب: يتغيران بنفس الطور."],
+["كلما زاد تردد مصدر الجهد المتردد، تنخفض المفاعلة السعوية (X<sub>C</sub>) وتزداد المفاعلة الحثية (X<sub>L</sub>).",true],
+["عامل القدرة (cos φ) يساوي الصفر في دائرة مقاومة نقية ويساوي الوحدة في دائرة مكثف نقي.",false,"التصويب: يساوي الوحدة للمقاومة النقية، وصفر للمكثف أو الملف النقي."],
+["في المحول الرافع للجهد يكون عدد لفات الملف الثانوي (N<sub>2</sub>) أكبر من عدد لفات الملف الابتدائي (N<sub>1</sub>).",true],
+["يُعد النحاس موصلاً جيداً للكهرباء لأن إلكترون التكافؤ الوحيد به ضعيف الانجذاب لقلب الذرة.",true],
+["تتكون الرابطة التساهمية في بلورة السيليكون من مشاركة كل ذرة بأربعة إلكترونات مع أربع ذرات مجاورة ليصبح لديها ثمانية إلكترونات تكافؤ.",true],
+["تُسمى الذرات خماسية التكافؤ المضافة لبلورة السيليكون بالذرات القابلة (Acceptor).",false,"التصويب: تُسمى ذرات متبرعة أو مانحة (Donor)."],
+["عند توصيل الدايود تحيزاً عكسياً، يزداد اتساع طبقة النضوب.",true],
+["ينخفض جهد الحاجز في دايود الجرمانيوم أو السيليكون بمعدل 2 mV لكل درجة سيلسيوس ارتفاعاً.",true],
+["الدايود أداة خطية يتناسب فيها التيار طردياً مع الجهد.",false,"التصويب: الدايود أداة غير خطية."],
+["في قنطرة التقويم (Rectifier Bridge) نستخدم أربعة دايودات ولا توجد ضرورة لاستخدام محول ذي نقطة مركزية.",true],
+["كلما كانت قيمة ثابت الزمن (RC) كبيرة في دائرة المرشح السعوي، كان جهد التموج (V<sub>r</sub>) صغيراً وتحسن التنعيم.",true],
+["يتغير جهد الزنر مع تغير درجة الحرارة نتيجة تغير ناقلات الشحنة وتغير جهد الوصلة.",true],
+["في دايود السعة المتغيرة، تزداد سعة المكثف بزيادة الجهد العكسي.",false,"التصويب: تنقص سعة المكثف بزيادة الجهد العكسي."]
+];
+D.fill=[
+["يُعرف مصدر الجهد الذي له معاوقة كهربائية داخلية منخفضة جداً بالمقارنة بمعاوقة الحمل الخارجية باسم .........................","مصدر جهد ثابت."],
+["مصدر التيار القوي هو المصدر الذي له مقاومة داخلية على الأقل أكبر بـ ............. مرة من مقاومة الحمل (R<sub>i</sub> > 100R<sub>L</sub>).","100."],
+["الصيغة الرياضية لقانون مجزئ الجهد لحساب الجهد عبر المقاومة R هي .........................","V<sub>R</sub> = V · R / R<sub>T</sub>"],
+["الصيغة الرياضية لقانون مجزئ التيار لحساب التيار المار في المقاومة R<sub>x</sub> هي .........................","I<sub>x</sub> = I · R<sub>T</sub> / R<sub>x</sub>"],
+["في توصيل مصادر التيار على التوازي، المصادر بنفس الاتجاه ............. والمصادر مختلفة الاتجاه .............","تُجمع — تُطرح."],
+["في قانون الجهد لكيرشوف، يكون مجموع الارتفاعات في الجهد مساوياً لمجموع ......................... (ΣV<sub>rises</sub> = ΣV<sub>drop</sub>).","الهبوط في الجهد."],
+["ميزة نظرية التراكيب هي التعامل مع كل مصدر جهد ومصدر تيار ............. وفي النهاية يتم تجميع الحلول ............. للحصول على الحل النهائي.","على حدة — جبرياً."],
+["تُعرف E<sub>Th</sub> في نظرية ثيفنين بأنها قيمة القوى الدافعة الكهربية المكافئة عندما تكون مقاومة الحمل ............. من الدائرة.","مرفوعة."],
+["يمكن تحويل دائرة ثيفنين إلى دائرة نورتن باستخدام العلاقة .........................","I<sub>N</sub> = E<sub>Th</sub> / R<sub>Th</sub>"],
+["عند حساب مقاومة ثيفنين، إذا كانت المقاومة الداخلية لمصادر الجهد أو التيار مدرجة في الشبكة الأصلية فيجب أن ............. عند ضبط المصادر على صفر.","تظل."],
+["يُعطى تردد الرنين (f<sub>r</sub>) في دائرة التوالي من العلاقة .........................","f = 1 / (2π √(LC))"],
+["المعاوقة (Z) لدائرة RLC مجتمعة على التوالي تُعطى بالعلاقة .........................","Z = √( R² + (X<sub>L</sub> − X<sub>C</sub>)² )"],
+["زاوية الطور (φ) بين الجهد والتيار في دائرة RLC متوالية تُحسب من العلاقة .........................","tan φ = (X<sub>L</sub> − X<sub>C</sub>) / R"],
+["التعبير الصحيح لفقد الطاقة (القدرة المستهلكة) في دائرة تيار متردد هو .........................","P = V I cos φ  أو  I<sub>rms</sub>² R"],
+["يقوم المحول الكهربائي برفع أو خفض الجهد حسب النسبة بين .........................","عدد لفات الملفين الرئيسي والثانوي."],
+["الفترة الزمنية بين ولادة واختفاء إلكترون حر تُسمى .........................","العمر (lifetime)."],
+["يُسمى شبه الموصل الصافي بـ ......................... بينما يُسمى المطعم بالشوائب بـ .........................","شبه موصل ذاتي (Intrinsic) — شبه موصل خارجي أو عرضي (Extrinsic)."],
+["تتكون منطقة النضوب (طبقة عازلة) عند الوصلة pn نتيجة ............. الإلكترونات الحرة والفجوات عبر منطقة التقاطع واتحادهما.","انتشار."],
+["جهد الحاجز عند درجة حرارة 25°C يساوي تقريباً ............. في دايود الجرمانيوم، و ............. في دايود السيليكون.","0.3 V — 0.7 V."],
+["يتكون التيار العكسي الكلي في الدايود من تيار ............. وتيار .............","ناقل أقلية — تسرب السطح."],
+["يُسمى الجهد عندما يبدأ التيار في الزيادة بشكل سريع في التحيز الأمامي بـ .........................","جهد الركبة (Knee Voltage)."],
+["مقاومة الكتلة للدايود (r<sub>B</sub>) هي مجموع مقاومات المنطقتين p و n وتُعطى بالعلاقة .........................","r<sub>B</sub> = r<sub>p</sub> + r<sub>n</sub>."],
+["في التقويم نصف الموجي، يُعطى متوسط الجهد المستمر الخارج (V<sub>DC</sub>) لدايود مثالي بالعلاقة .........................","V<sub>DC</sub> = V<sub>p</sub> / π = 0.318 V<sub>p</sub>."],
+["يُعرف عامل التموج (r) بأنه النسبة بين ......................... ومتوسط .........................","جهد التموج قمة إلى قمة V<sub>r(pp)</sub> — الجهد المستمر الخارج V<sub>DC</sub>."],
+["يتم توصيل التيار في الزنر بخاصيتين هما ............. و .............","تأثير أفالانش — تأثير زنر."]
+];
+D.prob=[
+["المسألة الأولى","بطارية رصاص حامضية ملائمة لسيارة شحن 24 فولت، ولها مقاومة داخلية 0.01 Ω. حيث تستخدم كمصدر تيار لاستخدامه في إضاءة المصابيح.. الخ. فإذا كان الحمل الكلي (total load) يكافئ 100 Watt أوجد: (i) هبوط الجهد نتيجة المقاومة الداخلية (ii) الجهد الطرفي (جهد الخرج).",
+"• E<sub>g</sub> = 24 V\n• المقاومة الداخلية R<sub>i</sub> = 0.01 Ω\n• القدرة P = 100 Watts\n• حيث أن P = E<sub>g</sub> × I ⟹ I = P / E<sub>g</sub> = 100/24 = 4.17 A\n• (i) الجهد عبر R<sub>i</sub> = I R<sub>i</sub> = 4.17 × 0.01 = 0.0417 V\n• (ii) فولت الخرج Terminal Voltage (V) = E<sub>g</sub> − I R<sub>i</sub> = 24 − 0.0417 = 23.96 V"],
+["المسألة الثانية","باستخدام نظرية التراكيب اوجد التيار I<sub>1</sub> في الدائرة الموضحة بالشكل (2-7) (حيث تحتوي الدائرة على مصدر جهد E = 30 V ومصدر تيار I = 3 A ومقاومة R<sub>1</sub> = 6 Ω موصلة على التوازي).",
+"1. رفع مصدر الجهد واستبداله بدائرة قصر كما في الشكل (2-8): من الرسم نلاحظ أن التيار يأخذ دائرة القصر (short). أي أن التيار: I′<sub>1</sub> = 0 A\n2. استبدال مصدر التيار بدائرة مفتوحة كما في الشكل (2-9): نحصل على: I″<sub>1</sub> = E / R<sub>1</sub> = 30 V / 6 Ω = 5 A\n3. بجمع التيارين نحصل على التيار الكلي I<sub>1</sub> المار في المقاومة 6 Ω: I<sub>1</sub> = I′<sub>1</sub> + I″<sub>1</sub> = 0 A + 5 A = 5 A"],
+["المسألة الثالثة","اوجد دائرة ثيفنن المكافئة للشبكة في المنطقة المظللة من الشكل (2-11) (مصدر جهد E<sub>1</sub> = 9 V على التوالي مع مقاومة R<sub>1</sub> = 3 Ω ومقاومة R<sub>2</sub> = 6 Ω على التوازي بين طرفي الحمل a, b). ثم عين التيار من خلال R<sub>L</sub> بقيم 2 Ω, 10 Ω, 100 Ω.",
+"1. نرفع مقاومة الحمل R<sub>L</sub> الشكل (2-12) مع الاحتفاظ بنقطتي a و b.\n2. استبدال مصدر الجهد E<sub>1</sub> بدائرة قصر إلى الشكل (2-13)، ونحسب المقاومة المكافئة كالتالي: R<sub>Th</sub> = R<sub>1</sub> ∥ R<sub>2</sub> = (3 Ω)(6 Ω) / (3 Ω + 6 Ω) = 2 Ω\n3. نعيد مصدر الجهد إلى موضعه، ثم نحسب جهد ثفنن المكافئ، باستخدام قانون مجزئ الجهد: E<sub>Th</sub> = E<sub>1</sub>×R<sub>2</sub> / (R<sub>1</sub>+R<sub>2</sub>) = 9 V × 6 Ω / (3 Ω + 6 Ω) = 6 V\n4. توضع قيم الجهد والمقاومة وتكوين شبكة ثفنن، كما في الشكل (2-15)، مع وضع مقاومة الحمل.\n5. يتم حساب التيار المار في مقاومة الحمل من العلاقة: I<sub>L</sub> = E<sub>Th</sub> / (R<sub>Th</sub> + R<sub>L</sub>)\n– عند R<sub>L</sub> = 2 Ω: I<sub>L</sub> = 6 V / (2 Ω + 2 Ω) = 1.5 A\n– عند R<sub>L</sub> = 10 Ω: I<sub>L</sub> = 6 V / (2 Ω + 10 Ω) = 0.5 A\n– عند R<sub>L</sub> = 100 Ω: I<sub>L</sub> = 6 V / (2 Ω + 100 Ω) = 0.059 A"],
+["المسألة الرابعة","افرض أن مصدر الجهد في الشكل 11-3 كانت قيمة (rms) له هي 50 V وكان التردد 600 Hz. افرض أيضا أن R = 20 Ω, L = 4 mH, C = 10.0 μF. أوجد (أ) التيار المار في الدائرة و (ب) قراءات الفلتاميتر عبر R, L, C كل على حدة.",
+"• سنستخدم العلاقة V = I Z ونوجد بناء على ذلك X<sub>C</sub> و X<sub>L</sub> عند التردد 600 Hz لدينا: X<sub>L</sub> = 2πfL = 15.1 Ω ، X<sub>C</sub> = 1/2πfC = 26.5 Ω\n• وبعد ذلك نجد أن: Z = √( (20)² + (15.1 − 26.5)² ) = 23 Ω\n• (أ) والآن باستعمال I = V / Z نجد أن: I = 2.17 A\n• (ب) قراءات الفولتميتر:\n– لإيجاد فرق الجهد عبر R، نستعمل V<sub>R</sub> = I R وبمعرفة أن I = 2.17 A فإن: V<sub>R</sub> = 43.4 V\n– أما فرق الجهد عبر ملف المحاثة فيعطى بالعلاقة V<sub>L</sub> = I X<sub>L</sub>: V<sub>L</sub> = (2.17)(15.1) = 32.8 V\n– وبالمثل، نجد أن فرق الجهد عبر المكثف: V<sub>C</sub> = I X<sub>C</sub> = 57.5 V"],
+["المسألة الخامسة","دايود من السيليكون له تيار تشبع 5nA وتيار تسرب سطحي مقداره 10nA عندما يكون الجهد العكسي 15V. احسب التيار العكسي الكلي عندما يصبح الجهد العكسي 30V.",
+"• تيار التشبع يظل كما هو دون تغير حيث إنه دالة في درجة الحرارة فقط،\n• أما تيار التسرب السطحي فإنه يتبع قانون أوم أي أنه يتضاعف ويصبح 20 nA.\n• ويكون التيار العكسي الكلي مساوياً: 5 + 20 = 25 nA"],
+["المسألة السادسة","الزنر الموضح بالشكل (5a-3-5) (حيث جهد المصدر يتغير من 20V إلى 40V ومقاومة التوالي R<sub>S</sub> = 820 Ω) له جهد انهيار 10V. فما هو أكبر تيار وأصغر تيار يمكن أن يمر في الزنر؟",
+"• جهد المصدر يتغير من 20 V إلى 40 V، نمثل الزنر ببطارية لها جهد 10 V كما هو واضح في الشكل (5b-3-5).\n• أصغر تيار: يكون للتيار أقل قيمة عند أقل قيمة للجهد أي عند جهد 20 V، حيث يكون التيار المار في الزنر هو نفس التيار المار في المقاومة 820 Ω، أي أن: I<sub>S</sub> = (20 V − 10 V)/820 = 12.2 mA\n• أكبر تيار: وتكون أكبر قيمة للتيار عند 40 V: I<sub>S</sub> = (40 V − 10 V)/820 = 36.6 mA"]
+];
+D.exp=[
+["اشرح شروط تحويل مصادر الجهد إلى مصادر تيار والعكس.","1. تحويل مصدر جهد إلى مصدر تيار: يجب أن يكون مصدر الجهد موصلاً مع مقاومة على التوالي، ليتحول إلى مصدر تيار قيمته (I = E/R) موصل مع نفس المقاومة على التوازي.\n2. تحويل مصدر تيار إلى مصدر جهد: يجب أن يكون مصدر التيار موصلاً مع مقاومة على التوازي، ليتحول إلى مصدر جهد قيمته (E = I<sub>S</sub> R) موصل مع نفس المقاومة على التوالي."],
+["اذكر نص نظرية ثيفنين، واشرح خطوات إيجاد دائرة ثيفنين المكافئة.","• نص النظرية: يمكن استبدال أي شبكة كهربية تحتوي على عدة مصادر ومقاومات بدائرة مكافئة تتكون من مصدر جهد واحد (E<sub>Th</sub>) على التوالي مع مقاومة مكافئة (R<sub>Th</sub>) ومقاومة الحمل (R<sub>L</sub>).\n• خطوات الحل:\n1. نرفع مقاومة الحمل (R<sub>L</sub>) ونحدد طرفي الدائرة (a و b).\n2. نحسب R<sub>Th</sub> بتصفير المصادر (استبدال مصادر الجهد بدائرة قصر ومصادر التيار بدائرة مفتوحة) وإيجاد المقاومة المكافئة بين a و b.\n3. نعيد المصادر ونحسب E<sub>Th</sub> وهو فرق الجهد المفتوح بين الطرفين a و b.\n4. نرسم الدائرة المكافئة (E<sub>Th</sub> على التوالي مع R<sub>Th</sub>) ونعيد توصيل الحمل R<sub>L</sub>."],
+["اشرح ظاهرة الرنين الكهربائي في دائرة RLC متوالية، واذكر شروط حدوثه.","• الشرح: مع تغير تردد المصدر تزداد المفاعلة الحثية (X<sub>L</sub>) وتقل المفاعلة السعوية (X<sub>C</sub>). وعند تردد معين يُسمى تردد الرنين (f<sub>0</sub>) تتساوى المفاعلتان (X<sub>L</sub> = X<sub>C</sub>) ويلغي تأثيرهما، فتصبح معاوقة الدائرة أقل ما يمكن وتساوي المقاومة الأومية فقط (Z = R)، ويمر بالدائرة أقصى تيار.\n• شروط الرنين: تساوي X<sub>L</sub> = X<sub>C</sub> ، تساوي V<sub>L</sub> = V<sub>C</sub>، انعدام زاوية الطور (φ = 0) فيكون عامل القدرة يساوي 1 وتساوي التردد مع f<sub>0</sub> = 1 / (2π√(LC))."],
+["اشرح كيفية تكوين منطقة النضوب وحاجز الجهد في الوصلة الثنائية (p-n).","• منطقة النضوب: عند تكوين الوصلة تنتشر الإلكترونات الحرة من المنطقة n إلى المنطقة p لتتحد مع الفجوات، فتتكون طبقة من الأيونات الموجبة في الجانب n وطبقة من الأيونات السالبة في الجانب p عند التقاطع. تُشكل هاتان الطبقتان منطقة عازلة خالية من الشحنات الحرة تُسمى منطقة النضوب.\n• حاجز الجهد: ينشأ مجال كهربائي بين الأيونات الموجبة والسالبة يصد أي إلكترونات إضافية ويوقف الانتشار، ويُسمى فرق الجهد المكافئ له جهد الحاجز 0.7 V (للسيليكون و 0.3 V للجرمانيوم عند 25°C)."],
+["اشرح عمل قنطرة التقويم (Rectifier Bridge) في تقويم التيار المتردد تقويماً موجياً كاملاً.","تتكون القنطرة من أربعة دايودات (D<sub>1</sub>, D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>) ولا تحتاج لمحول ذي نقطة مركزية:\n1. في النصف الموجب للموجة: يكون D<sub>2</sub> و D<sub>3</sub> في انحياز أمامي فيمرران التيار عبر الحمل R<sub>L</sub>، بينما يكون D<sub>1</sub> و D<sub>4</sub> في انحياز عكسي.\n2. في النصف السالب للموجة: يكون D<sub>1</sub> و D<sub>4</sub> في انحياز أمامي فيمرران التيار في نفس الاتجاه عبر الحمل R<sub>L</sub>، بينما يكون D<sub>2</sub> و D<sub>3</sub> في انحياز عكسي.\n• فينتج في الخرج نبضات موجبة متتالية بتردد يساوي ضعف تردد الدخل (f<sub>out</sub> = 2f<sub>in</sub>)."]
+];
+D.ex=[
+["مثال (1-6)","في الدائرة الموضحة بالشكل (1-15)، احسب الجهد V<sub>1</sub> إذا كان الجهد الكلي E = 64 V والمقاومة الكلية R<sub>T</sub> = 80Ω والمقاومة الأولى R<sub>1</sub> = 20 Ω:\nالحل:\nV<sub>1</sub> = (E / R<sub>T</sub>) R<sub>1</sub> = (64 × 20) / 80 = 16 V"],
+["مثال (1-7)","في الدائرة الموضحة بالشكل (1-16)، احسب الجهد V<sub>1</sub> و V<sub>3</sub> إذا كان الجهد الكلي E = 45 V والمقاومات R<sub>1</sub> = 2 kΩ ، R<sub>2</sub> = 5 kΩ ، R<sub>3</sub> = 8 kΩ:\nالحل:\nالمقاومة الكلية: R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub> = 2 kΩ + 5 kΩ + 8 kΩ = 15 kΩ\nحساب الجهود:\nV<sub>1</sub> = (E / R<sub>T</sub>) R<sub>1</sub> = (45 × 2 × 10³) / (15 × 10³) = 6 V\nV<sub>3</sub> = (E / R<sub>T</sub>) R<sub>3</sub> = (45 × 8 × 10³) / (15 × 10³) = 24 V"],
+["مثال (2-17)","أوجد التيار في المقاومة 8Ω. سنختصر الشبكة على يسار AB إلى دائرة Norton المكافئة.\n1- إيجاد تيار نورتن I<sub>N</sub> (دائرة قصر بين AB):\nمقاومة الحمل على مصدر الجهد: R′ = 4 + (5×6)/(5+6) = 4 + 30/11 ⟹ R′ = 6.727Ω\nالتيار الناتج من الحمل على المصدر: I′ = V/R′ = 40/6.727 ⟹ I′ = 5.94A\nتيار القصر (I<sub>N</sub>): I<sub>N</sub> = 5.94 × 6/11 ⟹ I<sub>N</sub> = 3.24A\n2- إيجاد مقاومة نورتن R<sub>N</sub>:\nباستبدال البطارية بدائرة قصر: R<sub>N</sub> = 5 + (4×6)/(4+6) = 5 + 2.4 ⟹ R<sub>N</sub> = 7.4Ω\n3- توصيل الحمل (R<sub>L</sub> = 8Ω):\nبواسطة مصدر التيار، يتوزع التيار. باستخدام مجزئ التيار:\nCurrent = 3.24 × 7.4/(8+7.4) ⟹ Current = 1.55A"]
+];
+D.dq=[
+"اشرح الفرق بين مصدر الجهد المثالي ومصدر الجهد الحقيقي، موضحًا أثر المقاومة الداخلية على الجهد الطرفي عند تغير تيار الحمل.",
+"اثبت أن تردد الرنين (f<sub>0</sub>) في دائرة (LCR) التوالي يُعطى بالعلاقة: f<sub>0</sub> = 1 / (2π√(LC))",
+"اثبت أن القيمة الفعالة للتيار المتردد الجيبي (Root Mean Square) ترتبط بالقيمة العظمى بالعلاقة: I<sub>rms</sub> = Iₘ / √2 ≈ 0.707 Iₘ",
+"اثبت أن التيار (I<sub>1</sub>) المار في المقاومة (R<sub>1</sub>) لفرعين متصلين على التوازي مع مصدر تيار كلي (I) يُعطى بقانون مجزئ التيار: I<sub>1</sub> = I · ( R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) )",
+"اشرح عملية تطعيم شبه الموصل النقي للحصول على شبه موصل من النوع N وشبه موصل من النوع P، موضحًا نوع الشوائب وناقلات الشحنة الأغلبية والأقلية في كل نوع."
+];
+D.dq2=[
+"1- اذكر أراء بعض العلماء في تعريف الماده ثم اذكر أشعة المهبط وخواصها؟",
+"2- اذكر تجربة رذرفورد؟",
+"3- اشرح نظرية بور؟ ثم اذكر فروضه كلها؟ مع ذكر مميزات وعيوب بور للذرة؟",
+"4- اذكر أسس النظرية الحديثة؟"
+];
+D.dq3=[
+"1- اشرح تشتت جسيمات ألفا؟",
+"2- اشرح الطيف الذرى بايجاز؟"
+];
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const strip=h=>h.replace(/<[^>]+>/g,'');
+const norm=t=>strip(t).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064Aa-zA-Z0-9\.\s]/g,' ').toLowerCase();
+const words=t=>norm(t).split(/\s+/).filter(Boolean);
+function similarity(att,ans){const a=new Set(words(att)),w=words(ans);if(!w.length)return 0;let c=0;w.forEach(x=>{if(a.has(x))c++});return Math.round(c/w.length*100)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+const LET=['أ','ب','ج','د'];
+const SECS=[
+ {id:'mcq',name:'أولاً: أسئلة الاختيار من متعدد',n:D.mcq.length,ic:'🔘'},
+ {id:'tf',name:'ثانياً: أسئلة الصواب والخطأ',n:D.tf.length,ic:'✅'},
+ {id:'fill',name:'ثالثاً: أسئلة الإكمال',n:D.fill.length,ic:'✍️'},
+ {id:'prob',name:'رابعاً: المسائل (بالنص والأرقام من قلب الملف)',n:D.prob.length,ic:'🧮'},
+ {id:'exp',name:'خامساً: أسئلة اشرح',n:D.exp.length,ic:'📚'},
+ {id:'ex',name:'أمثلة محلولة (صفحة 12)',n:D.ex.length,ic:'💡'}
+];
+let done=LS.get('done',{});
+function key(s,i){return s+'-'+i}
+function updateProgress(){
+  let total=0,d=0;SECS.forEach(s=>{total+=s.n;for(let i=0;i<s.n;i++)if(done[key(s.id,i)])d++});
+  const p=total?Math.round(d/total*100):0;
+  $('#pfill').style.width=p+'%';$('#plabel').textContent=p+'%';$('#pcount').textContent=d+' / '+total+' محفوظ';
+}
+
+/* ===================== STUDY ===================== */
+let covered=false,filter='all';
+function cardHTML(sec,i){
+  const k=key(sec,i);let body='';
+  if(sec==='mcq'){const [q,o,a]=D.mcq[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${q}</div><div class="opts">${o.map((t,j)=>`<div class="opt ${j===a?'right':''}">${LET[j]}) ${t} ${j===a?'✓':''}</div>`).join('')}</div>`;}
+  if(sec==='tf'){const [q,t,f]=D.tf[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${q}</div><div class="ans"><span class="tag ${t?'t':'f'}">${t?'✔ صح':'✘ خطأ'}</span></div>${f?`<div class="fix">${f}</div>`:''}`;}
+  if(sec==='fill'){const [q,a]=D.fill[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${q}</div><div class="ans"><b class="l">الإجابة:</b> ${a}</div>`;}
+  if(sec==='prob'){const [t,q,a]=D.prob[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${t}</div><div style="margin-top:6px"><b>نص المسألة:</b> ${q}</div><div class="ans"><b class="l">الإجابة:</b>\n${a}</div>`;}
+  if(sec==='exp'){const [q,a]=D.exp[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${q}</div><div class="ans"><b class="l">الإجابة:</b>\n${a}</div>`;}
+  if(sec==='ex'){const [t,a]=D.ex[i];
+    body=`<div class="q"><span class="num">${i+1}</span>${t}</div><div class="ans">${a}</div>`;}
+  return `<div class="card ${done[k]?'done':''} ${covered?'cover':''}" data-k="${k}" data-txt="${norm(body)}">${body}
+    <div class="cardtools"><button class="mini ${done[k]?'on':''}" data-done="${k}">${done[k]?'✔ محفوظة':'☐ حفظتها'}</button><button class="mini" data-peek="1">👁 اكشف/غطي</button></div></div>`;
+}
+function renderStudy(){
+  const L=$('#studyList');let h='';
+  SECS.forEach(s=>{
+    if(filter!=='all'&&filter!==s.id)return;
+    h+=`<div class="sec" id="s-${s.id}"><h2>${s.ic} ${s.name}</h2><span class="badge">${s.n}</span></div>`;
+    for(let i=0;i<s.n;i++)h+=cardHTML(s.id,i);
+  });
+  L.innerHTML=h;applySearch();
+}
+function renderChips(){
+  const c=$('#chips');
+  c.innerHTML=`<span class="chip ${filter==='all'?'on':''}" data-f="all">الكل</span>`+SECS.map(s=>`<span class="chip ${filter===s.id?'on':''}" data-f="${s.id}">${s.ic} ${s.name.split(':')[0]}</span>`).join('');
+}
+function applySearch(){
+  const q=norm($('#search').value).trim();
+  $$('#studyList .card').forEach(c=>c.classList.toggle('hide',q&&!c.dataset.txt.includes(q)));
+}
+$('#chips').addEventListener('click',e=>{const f=e.target.dataset.f;if(!f)return;filter=f;renderChips();renderStudy()});
+$('#search').addEventListener('input',applySearch);
+$('#coverBtn').onclick=()=>{covered=!covered;$('#coverBtn').textContent=covered?'👀 اكشف الإجابات':'🙈 غطّي الإجابات';$$('#studyList .card').forEach(c=>c.classList.toggle('cover',covered))};
+$('#resetBtn').onclick=()=>{if(confirm('متأكد إنك عايز تصفّر التقدم؟')){done={};LS.set('done',done);renderStudy();updateProgress()}};
+$('#studyList').addEventListener('click',e=>{
+  const card=e.target.closest('.card');if(!card)return;
+  if(e.target.dataset.done){const k=e.target.dataset.done;done[k]=!done[k];LS.set('done',done);card.classList.toggle('done',!!done[k]);e.target.classList.toggle('on',!!done[k]);e.target.textContent=done[k]?'✔ محفوظة':'☐ حفظتها';updateProgress();if(done[k])toast('عاش! كمّل 🔥');return}
+  if(e.target.dataset.peek||card.classList.contains('cover')&&e.target.closest('.ans,.opt,.fix')){card.classList.toggle('cover')}
+});
+
+/* ===================== MEMORIZE ===================== */
+function getItems(sec){
+  const o=[];
+  if(sec==='mcq')D.mcq.forEach((x,i)=>o.push({k:key('mcq',i),q:x[0],a:LET[x[2]]+') '+x[1][x[2]]}));
+  if(sec==='tf')D.tf.forEach((x,i)=>o.push({k:key('tf',i),q:x[0],a:(x[1]?'صح':'خطأ')+(x[2]?' — '+x[2]:'')}));
+  if(sec==='fill')D.fill.forEach((x,i)=>o.push({k:key('fill',i),q:x[0],a:x[1]}));
+  if(sec==='prob')D.prob.forEach((x,i)=>o.push({k:key('prob',i),q:x[0]+' — '+x[1],a:x[2]}));
+  if(sec==='exp')D.exp.forEach((x,i)=>o.push({k:key('exp',i),q:x[0],a:x[1]}));
+  if(sec==='ex')D.ex.forEach((x,i)=>o.push({k:key('ex',i),q:x[0],a:x[1]}));
+  return o;
+}
+$('#memSec').innerHTML=SECS.map(s=>`<option value="${s.id}">${s.ic} ${s.name}</option>`).join('');
+let M={items:[],i:0};
+function clozeHTML(a,lvl){
+  // يخفي كلمات من نص الإجابة (النص الأصلي يظهر عند الضغط)
+  return a.split(/(<[^>]+>)/).map(part=>{
+    if(part.startsWith('<'))return part;
+    return part.split(/(\s+)/).map(w=>{
+      if(!w.trim()||w.length<2||Math.random()>lvl)return w;
+      return `<span class="blank" onclick="this.classList.toggle('shown')">${w}</span>`;
+    }).join('');
+  }).join('');
+}
+$('#memStart').onclick=()=>{
+  let it=getItems($('#memSec').value);
+  if($('#memOnlyNew').checked)it=it.filter(x=>!done[x.k]);
+  if(!it.length){toast('كله محفوظ في القسم ده 🎉');$('#memArea').innerHTML='';return}
+  M.items=it;M.i=0;M.ok=0;memShow();
+};
+function memShow(){
+  const A=$('#memArea');
+  if(M.i>=M.items.length){A.innerHTML=`<div class="stat"><b>🎉 خلصت القسم</b>حفظت ${M.ok} من ${M.items.length}</div>`;updateProgress();return}
+  const x=M.items[M.i],lvl=+$('#memLvl').value;
+  A.innerHTML=`<div style="color:var(--mut)">سؤال ${M.i+1} من ${M.items.length}</div><div class="meter"><i style="width:${M.i/M.items.length*100}%"></i></div>
+  <div class="memq">${x.q}</div>
+  <textarea id="memTxt" placeholder="اكتب الإجابة من حفظك هنا..."></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="memCheck">قارن إجابتي 🔍</button><button class="btn" id="memSkip">اكشف الإجابة 👁</button></div>
+  <div id="memRes"></div>`;
+  $('#memCheck').onclick=()=>memReveal(x,lvl,true);
+  $('#memSkip').onclick=()=>memReveal(x,lvl,false);
+}
+function memReveal(x,lvl,cmp){
+  const sim=cmp?similarity($('#memTxt').value,x.a):null;
+  $('#memRes').innerHTML=(cmp?`<div style="margin-top:10px">نسبة تطابق كلماتك مع الإجابة: <b>${sim}%</b></div><div class="meter"><i style="width:${sim}%"></i></div>`:'')+
+  `<div style="color:var(--mut);margin-top:8px">الإجابة الأصلية (الكلمات المخفية: اضغط عليها تظهر):</div><div class="clz">${clozeHTML(x.a,lvl)}</div>
+  <div class="row"><button class="btn" onclick="document.querySelectorAll('#memRes .blank').forEach(b=>b.classList.add('shown'))">اكشف كله</button><span class="grow"></span>
+  <button class="btn bad" id="mNo">محتاج أراجع ✘</button><button class="btn ok" id="mYes">حافظها ✔</button></div>`;
+  $('#mYes').onclick=()=>{done[x.k]=true;LS.set('done',done);M.ok++;M.i++;memShow()};
+  $('#mNo').onclick=()=>{done[x.k]=false;LS.set('done',done);M.i++;memShow()};
+}
+
+/* ===================== QUIZ ===================== */
+let Q=null,tInt=null;
+function bestRender(){
+  const b=LS.get('best',{});
+  $('#bestBox').innerHTML=`<div class="stat"><b>${b.score??'—'}${b.score!=null?'%':''}</b>أفضل نتيجة</div><div class="stat"><b>${LS.get('attempts',0)}</b>عدد المحاولات</div>`;
+}
+$('#qStart').onclick=()=>{
+  const types=$$('.qt:checked').map(x=>x.value);if(!types.length){toast('اختار نوع أسئلة على الأقل');return}
+  let pool=[];
+  if(types.includes('mcq'))D.mcq.forEach((x,i)=>pool.push({t:'mcq',i}));
+  if(types.includes('tf'))D.tf.forEach((x,i)=>pool.push({t:'tf',i}));
+  if(types.includes('fill'))D.fill.forEach((x,i)=>pool.push({t:'fill',i}));
+  pool.sort(()=>Math.random()-.5);
+  const n=Math.max(1,Math.min(+$('#qCount').value||20,pool.length));
+  Q={list:pool.slice(0,n),i:0,score:0,wrong:[],timer:$('#qTimer').checked};
+  $('#quizSetup').classList.add('hide');quizShow();
+};
+function quizShow(){
+  clearInterval(tInt);
+  const A=$('#quizArea');
+  if(Q.i>=Q.list.length)return quizEnd();
+  const it=Q.list[Q.i];let h=`<div class="mem"><div class="row"><b>سؤال ${Q.i+1} / ${Q.list.length}</b><span class="grow"></span>${Q.timer?'<span class="timer" id="tm">45</span>':''}<span>النتيجة: ${Q.score}</span></div><div class="meter"><i style="width:${Q.i/Q.list.length*100}%"></i></div>`;
+  if(it.t==='mcq'){const [q,o,a]=D.mcq[it.i];
+    h+=`<div class="memq">${q}</div>${o.map((t,j)=>`<button class="choice" data-j="${j}">${LET[j]}) ${t}</button>`).join('')}`;}
+  if(it.t==='tf'){const [q]=D.tf[it.i];
+    h+=`<div class="memq">${q}</div><div class="row"><button class="choice grow" data-j="1">✔ صح</button><button class="choice grow" data-j="0">✘ خطأ</button></div>`;}
+  if(it.t==='fill'){const [q]=D.fill[it.i];
+    h+=`<div class="memq">${q}</div><textarea id="fillTxt" placeholder="اكتب إجابتك..."></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="fillGo">تأكيد وكشف الإجابة</button></div>`;}
+  h+=`<div id="fb"></div></div>`;
+  A.innerHTML=h;
+  if(it.t==='mcq')$$('.choice').forEach(b=>b.onclick=()=>answerMCQ(+b.dataset.j));
+  if(it.t==='tf')$$('.choice').forEach(b=>b.onclick=()=>answerTF(!!+b.dataset.j));
+  if(it.t==='fill')$('#fillGo').onclick=answerFill;
+  if(Q.timer){let s=45;tInt=setInterval(()=>{s--;const e=$('#tm');if(e)e.textContent=s;if(s<=0){clearInterval(tInt);timeUp()}},1000)}
+}
+function nextBtn(){return `<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">${Q.i+1>=Q.list.length?'شوف النتيجة 🏁':'التالي ◀'}</button></div>`}
+function finish(ok,it){clearInterval(tInt);if(ok)Q.score++;else Q.wrong.push(it);}
+function answerMCQ(j){
+  const it=Q.list[Q.i],a=D.mcq[it.i][2];$$('.choice').forEach((b,k)=>{b.disabled=true;if(k===a)b.classList.add('good');else if(k===j)b.classList.add('wrong')});
+  finish(j===a,it);$('#fb').innerHTML=(j===a?'<b style="color:var(--ok)">إجابة صح! 🎉</b>':'<b style="color:var(--bad)">غلط 😅</b>')+nextBtn();$('#nx').onclick=()=>{Q.i++;quizShow()};
+}
+function answerTF(v){
+  const it=Q.list[Q.i],[q,t,f]=D.tf[it.i];$$('.choice').forEach(b=>{b.disabled=true;const j=!!+b.dataset.j;if(j===t)b.classList.add('good');else if(j===v)b.classList.add('wrong')});
+  finish(v===t,it);$('#fb').innerHTML=(v===t?'<b style="color:var(--ok)">إجابة صح! 🎉</b>':'<b style="color:var(--bad)">غلط 😅</b>')+(f?`<div class="fix">${f}</div>`:'')+nextBtn();$('#nx').onclick=()=>{Q.i++;quizShow()};
+}
+function answerFill(){
+  clearInterval(tInt);
+  const it=Q.list[Q.i],a=D.fill[it.i][1],sim=similarity($('#fillTxt').value,a);
+  $('#fb').innerHTML=`<div class="ans"><b class="l">الإجابة الصحيحة:</b> ${a}</div><div style="margin-top:8px">تطابق كلماتك: <b>${sim}%</b> — قيّم نفسك:</div><div class="row" style="margin-top:8px"><button class="btn ok" id="gY">كانت صح ✔</button><button class="btn bad" id="gN">كانت غلط ✘</button></div>`;
+  $('#gY').onclick=()=>{finish(true,it);Q.i++;quizShow()};$('#gN').onclick=()=>{finish(false,it);Q.i++;quizShow()};
+}
+function timeUp(){
+  const it=Q.list[Q.i];finish(false,it);
+  $('#fb').innerHTML='<b style="color:var(--warn)">⏰ الوقت خلص!</b>'+nextBtn();$('#nx').onclick=()=>{Q.i++;quizShow()};
+  $$('.choice').forEach(b=>b.disabled=true);
+}
+function quizEnd(){
+  const p=Math.round(Q.score/Q.list.length*100);
+  const b=LS.get('best',{});if(b.score==null||p>b.score)LS.set('best',{score:p});LS.set('attempts',LS.get('attempts',0)+1);
+  const rev=Q.wrong.map(it=>{
+    if(it.t==='mcq'){const [q,o,a]=D.mcq[it.i];return `<div class="card"><div class="q">${q}</div><div class="ans">${LET[a]}) ${o[a]}</div></div>`}
+    if(it.t==='tf'){const [q,t,f]=D.tf[it.i];return `<div class="card"><div class="q">${q}</div><div class="ans">${t?'صح':'خطأ'}</div>${f?`<div class="fix">${f}</div>`:''}</div>`}
+    const [q,a]=D.fill[it.i];return `<div class="card"><div class="q">${q}</div><div class="ans">${a}</div></div>`}).join('');
+  $('#quizArea').innerHTML=`<div class="mem"><div class="score">${p}%</div><div style="text-align:center;font-size:20px">${p>=90?'🔥 ممتاز! حافظ الشيت':p>=70?'👏 كويس جداً، كمّل':p>=50?'💪 محتاج مراجعة شوية':'📖 ارجع للمذاكرة وحاول تاني'}</div>
+  <div class="grid2" style="margin:14px 0"><div class="stat"><b style="color:var(--ok)">${Q.score}</b>صح</div><div class="stat"><b style="color:var(--bad)">${Q.list.length-Q.score}</b>غلط</div></div>
+  <div class="row"><button class="btn pri" id="again">اختبار جديد 🔁</button></div>
+  ${Q.wrong.length?`<h3>راجع الغلط:</h3>${rev}`:''}</div>`;
+  $('#again').onclick=()=>{$('#quizArea').innerHTML='';$('#quizSetup').classList.remove('hide');bestRender()};
+}
+
+/* ===================== STUDENT QUESTIONS ===================== */
+function renderDQ(){
+  $('#dqList').innerHTML=
+   `<div class="sec"><h2>❓ أسئلة يجاوب عليها الطالب</h2><span class="badge">${D.dq.length}</span></div>`+
+   D.dq.map((q,i)=>`<div class="card"><div class="q"><span class="num">${i+1}</span>${q}</div></div>`).join('')+
+   `<div class="sec"><h2>➕ أسئلة خاصة بتربية ط/ك وتربية رياضيات (أسئلة الفيزياء الحديثة)</h2></div>
+    <div class="sec"><h2 style="font-size:19px">أسئلة الباب الأول — ذرية</h2></div>`+
+   D.dq2.map(q=>`<div class="card"><div class="q">${q}</div></div>`).join('')+
+   `<div class="sec"><h2 style="font-size:19px">أسئلة الباب الثاني — ذرية</h2></div>`+
+   D.dq3.map(q=>`<div class="card"><div class="q">${q}</div></div>`).join('');
+}
+
+/* ===================== TABS / THEME ===================== */
+$('#tabs').addEventListener('click',e=>{
+  const p=e.target.dataset.p;if(!p)return;
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
+  $$('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('light');LS.set('light',document.body.classList.contains('light'))};
+if(LS.get('light',false))document.body.classList.add('light');
+
+renderChips();renderStudy();renderDQ();updateProgress();bestRender();
+</script>
+</body>
+</html>
